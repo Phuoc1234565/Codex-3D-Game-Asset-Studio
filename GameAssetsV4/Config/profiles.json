@@ -1,0 +1,1 @@
+{"version":"4.0.0-rc.1","profiles":{"Balanced":{"low_outside_y":[12,20],"scatter_far":1,"detail_near":true},"Showcase":{"low_outside_y":null,"scatter_far":3,"detail_near":true}},"seed":417,"default":"Balanced","fps":30,"units":"m","up":"+Z","namespace":"v4.","base":"Emberfall-V2-Assets","optional":"Studio-V3-Examples"}

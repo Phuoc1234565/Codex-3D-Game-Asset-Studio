@@ -1,0 +1,12 @@
+{
+  "id": "coastal_beacon",
+  "recipe": "prop",
+  "shape": "beacon",
+  "palette": [
+    "#173452",
+    "#fff3cf",
+    "#ebad49",
+    "#d94733",
+    "#63eae2"
+  ]
+}

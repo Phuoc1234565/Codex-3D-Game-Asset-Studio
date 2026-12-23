@@ -1,0 +1,46 @@
+{
+  "version": "4.5.0-rc.2",
+  "limits": {
+    "bytes": 20971520,
+    "pixels": 24000000,
+    "json": 65536
+  },
+  "automatic": {
+    "Items/Badge": "Printed badge / ảnh in lên huy hiệu"
+  },
+  "recipe": {
+    "Characters": [
+      "humanoid"
+    ],
+    "NPCs": [
+      "humanoid"
+    ],
+    "Items": [
+      "prop"
+    ],
+    "Weapons": [
+      "faceted_sword"
+    ],
+    "Tiles": [
+      "tile"
+    ],
+    "Environment": [
+      "prop"
+    ],
+    "Equipment": [],
+    "Monsters": []
+  },
+  "assisted": "needs_analysis for other images without recipe",
+  "unsupported": [
+    "arbitrary image reconstruction",
+    "executables",
+    "automatic monster rig",
+    "automatic equipment fit"
+  ],
+  "extensions": [
+    ".png",
+    ".webp",
+    ".jpg",
+    ".jpeg"
+  ]
+}

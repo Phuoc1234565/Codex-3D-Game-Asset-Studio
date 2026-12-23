@@ -1,0 +1,944 @@
+{
+  "seed": 41037,
+  "units": "m",
+  "up": "+Z",
+  "material": "V4.GrovePaint",
+  "modules": {
+    "emberfall.v4.pine.01": {
+      "kind": "pine",
+      "index": 0,
+      "id": "emberfall.v4.pine.01",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "footprint_radius_m": 0.74,
+      "min_spacing_m": 1.35,
+      "zone": "conifer",
+      "target_per_m2": 0.22,
+      "collision": "existing only",
+      "seed": 41037,
+      "LOD0": {
+        "dimensions_m": [
+          1.7663,
+          1.8655,
+          3.115
+        ],
+        "triangles": 1052,
+        "vertices": 738,
+        "sha256": "b460db3060021e38bfcc8ffc1110d2c97222f445771ae582619ff6aacafe39f6"
+      },
+      "LOD1": {
+        "dimensions_m": [
+          1.6887,
+          1.6113,
+          3.115
+        ],
+        "triangles": 270,
+        "vertices": 145,
+        "sha256": "4e7997e1c89ebacc053e568d72bef88556cb041b26ba43e9a4619d892844ecd5"
+      }
+    },
+    "emberfall.v4.pine.02": {
+      "kind": "pine",
+      "index": 1,
+      "id": "emberfall.v4.pine.02",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "footprint_radius_m": 0.74,
+      "min_spacing_m": 1.35,
+      "zone": "conifer",
+      "target_per_m2": 0.22,
+      "collision": "existing only",
+      "seed": 41054,
+      "LOD0": {
+        "dimensions_m": [
+          1.4501,
+          1.4539,
+          3.405
+        ],
+        "triangles": 1216,
+        "vertices": 858,
+        "sha256": "c684cfb588d6a88efe81207d24ce1746352f89766571899c201ce76bd62a30d0"
+      },
+      "LOD1": {
+        "dimensions_m": [
+          1.2434,
+          1.3984,
+          3.405
+        ],
+        "triangles": 326,
+        "vertices": 175,
+        "sha256": "76b6e817213331bfdbbdddaadadcfa83aa59f9ad404361a72b05af81578a3180"
+      }
+    },
+    "emberfall.v4.pine.03": {
+      "kind": "pine",
+      "index": 2,
+      "id": "emberfall.v4.pine.03",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "footprint_radius_m": 0.74,
+      "min_spacing_m": 1.35,
+      "zone": "conifer",
+      "target_per_m2": 0.22,
+      "collision": "existing only",
+      "seed": 41071,
+      "LOD0": {
+        "dimensions_m": [
+          1.9353,
+          1.8575,
+          2.785
+        ],
+        "triangles": 860,
+        "vertices": 598,
+        "sha256": "86cc4182fcae2a956dc66b64eadfa3436334e3af95d736cea90a4a377a852942"
+      },
+      "LOD1": {
+        "dimensions_m": [
+          1.6694,
+          1.8452,
+          2.785
+        ],
+        "triangles": 214,
+        "vertices": 115,
+        "sha256": "9a23a5d8922357e5550a34bd8e052a386be7030467d5c83315d4d77a7318a714"
+      }
+    },
+    "emberfall.v4.oak.01": {
+      "kind": "oak",
+      "index": 0,
+      "id": "emberfall.v4.oak.01",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "footprint_radius_m": 0.8,
+      "min_spacing_m": 1.5,
+      "zone": "canopy",
+      "target_per_m2": 0.14,
+      "collision": "existing only",
+      "seed": 41150,
+      "LOD0": {
+        "dimensions_m": [
+          2.3634,
+          2.147,
+          3.2039
+        ],
+        "triangles": 1512,
+        "vertices": 1006,
+        "sha256": "46c3e076f4c2f1e4a61c3cae7cc5d236a62de4ab6c7e799dac76ae3be94bd5d5"
+      },
+      "LOD1": {
+        "dimensions_m": [
+          2.1659,
+          1.9346,
+          3.1623
+        ],
+        "triangles": 358,
+        "vertices": 213,
+        "sha256": "0efeb6fe7950b29383753a4057264b1565ad6ffe42ef8e52b70bf9ba8aa74072"
+      }
+    },
+    "emberfall.v4.oak.02": {
+      "kind": "oak",
+      "index": 1,
+      "id": "emberfall.v4.oak.02",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "footprint_radius_m": 0.8,
+      "min_spacing_m": 1.5,
+      "zone": "canopy",
+      "target_per_m2": 0.14,
+      "collision": "existing only",
+      "seed": 41167,
+      "LOD0": {
+        "dimensions_m": [
+          2.3571,
+          2.2556,
+          3.0903
+        ],
+        "triangles": 1212,
+        "vertices": 806,
+        "sha256": "4246c5e840dc3d4c9ee346e26ef59a2344fd227b2dc91232fbe04f3e17881ec6"
+      },
+      "LOD1": {
+        "dimensions_m": [
+          2.3209,
+          1.9479,
+          3.0215
+        ],
+        "triangles": 358,
+        "vertices": 213,
+        "sha256": "13f5031cd347e480327397ab3845e72fe897fc49a711c282233d0e214fed32c9"
+      }
+    },
+    "emberfall.v4.oak.03": {
+      "kind": "oak",
+      "index": 2,
+      "id": "emberfall.v4.oak.03",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "footprint_radius_m": 0.8,
+      "min_spacing_m": 1.5,
+      "zone": "canopy",
+      "target_per_m2": 0.14,
+      "collision": "existing only",
+      "seed": 41184,
+      "LOD0": {
+        "dimensions_m": [
+          2.4001,
+          2.0283,
+          2.8128
+        ],
+        "triangles": 1030,
+        "vertices": 683,
+        "sha256": "f3bd80a4e3994f59ced67f5684b1edde057f6004049fdcef64cc1d918bb12d3d"
+      },
+      "LOD1": {
+        "dimensions_m": [
+          2.3268,
+          1.8038,
+          2.7429
+        ],
+        "triangles": 302,
+        "vertices": 179,
+        "sha256": "93feef5f39b0c5661d6d13c3e995f102239dd491840f6d4676b1272615bda2c4"
+      }
+    },
+    "emberfall.v4.bush.01": {
+      "kind": "bush",
+      "index": 0,
+      "id": "emberfall.v4.bush.01",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "footprint_radius_m": 0.41,
+      "min_spacing_m": 0.73,
+      "zone": "forest_edge",
+      "target_per_m2": 0.33,
+      "collision": "existing only",
+      "seed": 41263,
+      "LOD0": {
+        "dimensions_m": [
+          1.0066,
+          0.9689,
+          0.5971
+        ],
+        "triangles": 266,
+        "vertices": 183,
+        "sha256": "404a017e91d9563ee87c61dfb9b49e8eb540fb2ef11b8ae6b7405b0b74f0bd08"
+      },
+      "LOD1": {
+        "dimensions_m": [
+          0.9642,
+          0.6651,
+          0.584
+        ],
+        "triangles": 78,
+        "vertices": 45,
+        "sha256": "695de6e0b2f6f8d92b3287a0226e716d4d333efdbfc5ed4699581e18aaac9323"
+      }
+    },
+    "emberfall.v4.bush.02": {
+      "kind": "bush",
+      "index": 1,
+      "id": "emberfall.v4.bush.02",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "footprint_radius_m": 0.41,
+      "min_spacing_m": 0.73,
+      "zone": "forest_edge",
+      "target_per_m2": 0.33,
+      "collision": "existing only",
+      "seed": 41280,
+      "LOD0": {
+        "dimensions_m": [
+          1.0299,
+          0.9689,
+          0.5621
+        ],
+        "triangles": 200,
+        "vertices": 144,
+        "sha256": "e85de816032703c201c93c7200d27376453fa6a157eb9b14ba946dd80cf66573"
+      },
+      "LOD1": {
+        "dimensions_m": [
+          0.9832,
+          0.712,
+          0.5498
+        ],
+        "triangles": 104,
+        "vertices": 60,
+        "sha256": "8972aa88c3bf52730927504ed6140057ba1404aaaf16dcb73ea27967d8507ea5"
+      }
+    },
+    "emberfall.v4.bush.03": {
+      "kind": "bush",
+      "index": 2,
+      "id": "emberfall.v4.bush.03",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "footprint_radius_m": 0.41,
+      "min_spacing_m": 0.73,
+      "zone": "forest_edge",
+      "target_per_m2": 0.33,
+      "collision": "existing only",
+      "seed": 41297,
+      "LOD0": {
+        "dimensions_m": [
+          1.0066,
+          0.9689,
+          0.5297
+        ],
+        "triangles": 162,
+        "vertices": 123,
+        "sha256": "974fa0cd5e90de0843f4b0b40c4f4951ecbf3254549364863b534d0a391e2bf0"
+      },
+      "LOD1": {
+        "dimensions_m": [
+          0.9196,
+          0.5756,
+          0.4242
+        ],
+        "triangles": 78,
+        "vertices": 45,
+        "sha256": "57860582d2c1c80bea36e07bb5f38101fd5758498391f5dc8adbe022f9a9305c"
+      }
+    },
+    "emberfall.v4.grass.01": {
+      "kind": "grass",
+      "index": 0,
+      "id": "emberfall.v4.grass.01",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "footprint_radius_m": 0.16,
+      "min_spacing_m": 0.23,
+      "zone": "forest_edge",
+      "target_per_m2": 3.4,
+      "collision": "decorative",
+      "seed": 41376,
+      "LOD0": {
+        "dimensions_m": [
+          0.425,
+          0.4239,
+          0.1798
+        ],
+        "triangles": 32,
+        "vertices": 40,
+        "sha256": "ef1b153b8f595433dc0aac8165d36505aaf2e5203fcf7e9d4f8f31b52f8592d8"
+      },
+      "LOD1": {
+        "dimensions_m": [
+          0.425,
+          0.4239,
+          0.1357
+        ],
+        "triangles": 8,
+        "vertices": 16,
+        "sha256": "92ef3e489263149cc67a3f73cf956e4e552ffafb27ebfec18db30392c0a31fa7"
+      }
+    },
+    "emberfall.v4.grass.02": {
+      "kind": "grass",
+      "index": 1,
+      "id": "emberfall.v4.grass.02",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "footprint_radius_m": 0.16,
+      "min_spacing_m": 0.23,
+      "zone": "forest_edge",
+      "target_per_m2": 3.4,
+      "collision": "decorative",
+      "seed": 41393,
+      "LOD0": {
+        "dimensions_m": [
+          0.4643,
+          0.3753,
+          0.2346
+        ],
+        "triangles": 48,
+        "vertices": 60,
+        "sha256": "e190efe5eb279d071272c164809cbc2c16ac4bbd50e5d04eda93ca52e34cdb1f"
+      },
+      "LOD1": {
+        "dimensions_m": [
+          0.3886,
+          0.3206,
+          0.2346
+        ],
+        "triangles": 12,
+        "vertices": 24,
+        "sha256": "81aa6ee72342468e8e7a6e2fc3c1c9667ed39455a994ef9f074d91b42748052f"
+      }
+    },
+    "emberfall.v4.grass.03": {
+      "kind": "grass",
+      "index": 2,
+      "id": "emberfall.v4.grass.03",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "footprint_radius_m": 0.16,
+      "min_spacing_m": 0.23,
+      "zone": "forest_edge",
+      "target_per_m2": 3.4,
+      "collision": "decorative",
+      "seed": 41410,
+      "LOD0": {
+        "dimensions_m": [
+          0.4168,
+          0.4355,
+          0.1402
+        ],
+        "triangles": 36,
+        "vertices": 45,
+        "sha256": "2974a415d4138b3f48b0bbf696d50add7116180914c6aa13ff1695872aa2877e"
+      },
+      "LOD1": {
+        "dimensions_m": [
+          0.4168,
+          0.4355,
+          0.14
+        ],
+        "triangles": 10,
+        "vertices": 20,
+        "sha256": "87a69fa23ddc29fc82dab90ef9e8852777657bbf66244ba7f69cf36cf8e0acee"
+      }
+    },
+    "emberfall.v4.grass.04": {
+      "kind": "grass",
+      "index": 3,
+      "id": "emberfall.v4.grass.04",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "footprint_radius_m": 0.16,
+      "min_spacing_m": 0.23,
+      "zone": "forest_edge",
+      "target_per_m2": 3.4,
+      "collision": "decorative",
+      "seed": 41427,
+      "LOD0": {
+        "dimensions_m": [
+          0.4939,
+          0.4596,
+          0.2888
+        ],
+        "triangles": 56,
+        "vertices": 70,
+        "sha256": "fadaef3292c9ae804bfab8f2d3e3ed5b92f9fce9473c4a65872dbc1dacd16edb"
+      },
+      "LOD1": {
+        "dimensions_m": [
+          0.4529,
+          0.4596,
+          0.1826
+        ],
+        "triangles": 14,
+        "vertices": 28,
+        "sha256": "dd4d7f7b59e6e14715f09469174d3364c3cb6c2b7861fa6719840a463ae48804"
+      }
+    },
+    "emberfall.v4.grass.05": {
+      "kind": "grass",
+      "index": 4,
+      "id": "emberfall.v4.grass.05",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "footprint_radius_m": 0.16,
+      "min_spacing_m": 0.23,
+      "zone": "forest_edge",
+      "target_per_m2": 3.4,
+      "collision": "decorative",
+      "seed": 41444,
+      "LOD0": {
+        "dimensions_m": [
+          0.3164,
+          0.286,
+          0.1994
+        ],
+        "triangles": 44,
+        "vertices": 55,
+        "sha256": "a5700781ceb2becdd6c88847ed27f4ff9d7f7ab8ca8832217e76b57ba806a371"
+      },
+      "LOD1": {
+        "dimensions_m": [
+          0.3164,
+          0.2587,
+          0.1971
+        ],
+        "triangles": 12,
+        "vertices": 24,
+        "sha256": "8ae389fa595258e29ec25769a92f01b9f3d43b5dcc916c32f605aa3ab6a07ccc"
+      }
+    },
+    "emberfall.v4.flower.01": {
+      "kind": "flower",
+      "index": 0,
+      "id": "emberfall.v4.flower.01",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "footprint_radius_m": 0.15,
+      "min_spacing_m": 0.32,
+      "zone": "sun",
+      "target_per_m2": 0.68,
+      "collision": "decorative",
+      "seed": 41489,
+      "LOD0": {
+        "dimensions_m": [
+          0.3059,
+          0.397,
+          0.3289
+        ],
+        "triangles": 156,
+        "vertices": 144,
+        "sha256": "bf4e9a8de63a57d0472033b6697683deaacad466f6e9f27afa50004960b1bb9d"
+      },
+      "LOD1": {
+        "dimensions_m": [
+          0.2983,
+          0.3799,
+          0.3272
+        ],
+        "triangles": 108,
+        "vertices": 75,
+        "sha256": "997a3bd1a4581a113c1aa14464bd3dda47122218a1174a17a002c7405d3e02ea"
+      }
+    },
+    "emberfall.v4.flower.02": {
+      "kind": "flower",
+      "index": 1,
+      "id": "emberfall.v4.flower.02",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "footprint_radius_m": 0.15,
+      "min_spacing_m": 0.32,
+      "zone": "sun",
+      "target_per_m2": 0.68,
+      "collision": "decorative",
+      "seed": 41506,
+      "LOD0": {
+        "dimensions_m": [
+          0.4088,
+          0.2996,
+          0.3219
+        ],
+        "triangles": 224,
+        "vertices": 212,
+        "sha256": "7bae28e88779c9d5f2e81dd076bb984d366a0ada749f1818c9e12e4bddf8d0f8"
+      },
+      "LOD1": {
+        "dimensions_m": [
+          0.3906,
+          0.2894,
+          0.3093
+        ],
+        "triangles": 144,
+        "vertices": 100,
+        "sha256": "5140319a8e1a0982f3ff012af4cbf065c8fe49835dcd7ea8aba72e75b2f28313"
+      }
+    },
+    "emberfall.v4.flower.03": {
+      "kind": "flower",
+      "index": 2,
+      "id": "emberfall.v4.flower.03",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "footprint_radius_m": 0.15,
+      "min_spacing_m": 0.32,
+      "zone": "sun",
+      "target_per_m2": 0.68,
+      "collision": "decorative",
+      "seed": 41523,
+      "LOD0": {
+        "dimensions_m": [
+          0.3596,
+          0.3518,
+          0.3149
+        ],
+        "triangles": 300,
+        "vertices": 290,
+        "sha256": "f2e7b69cc1c126cb1ec1c0d9b7c007f28bd7ab840edd150b13818adb241794e5"
+      },
+      "LOD1": {
+        "dimensions_m": [
+          0.3541,
+          0.3422,
+          0.2874
+        ],
+        "triangles": 180,
+        "vertices": 125,
+        "sha256": "5176abc3020b4c7bf12710c2e2bb635213a930384c74f51e2e456e0036714a34"
+      }
+    },
+    "emberfall.v4.mushroom.01": {
+      "kind": "mushroom",
+      "index": 0,
+      "id": "emberfall.v4.mushroom.01",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "footprint_radius_m": 0.18,
+      "min_spacing_m": 0.38,
+      "zone": "shade",
+      "target_per_m2": 0.31,
+      "collision": "decorative",
+      "seed": 41602,
+      "LOD0": {
+        "dimensions_m": [
+          0.4009,
+          0.3025,
+          0.2969
+        ],
+        "triangles": 272,
+        "vertices": 156,
+        "sha256": "eb16f70de27f200e60c91f6bebbb26a7baa46928855218fdc305c8e3a8f24168"
+      },
+      "LOD1": {
+        "dimensions_m": [
+          0.3846,
+          0.2921,
+          0.2959
+        ],
+        "triangles": 104,
+        "vertices": 60,
+        "sha256": "52215bf346377b1586be1c9ff234dd76a267fedbd0ad5d411f3f2483a0d57239"
+      }
+    },
+    "emberfall.v4.mushroom.02": {
+      "kind": "mushroom",
+      "index": 1,
+      "id": "emberfall.v4.mushroom.02",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "footprint_radius_m": 0.18,
+      "min_spacing_m": 0.38,
+      "zone": "shade",
+      "target_per_m2": 0.31,
+      "collision": "decorative",
+      "seed": 41619,
+      "LOD0": {
+        "dimensions_m": [
+          0.3896,
+          0.3231,
+          0.2959
+        ],
+        "triangles": 228,
+        "vertices": 126,
+        "sha256": "7330081515d764b6d6d39e3bdc5607fa91a4889265683794554c4f2dba6e0959"
+      },
+      "LOD1": {
+        "dimensions_m": [
+          0.3733,
+          0.3126,
+          0.2959
+        ],
+        "triangles": 156,
+        "vertices": 90,
+        "sha256": "4eabbd9ac846cbac5e47c1e79f84360697cd51c4b6d8006f4abd66662c4ce2c4"
+      }
+    },
+    "emberfall.v4.leaves.01": {
+      "kind": "leaves",
+      "index": 0,
+      "id": "emberfall.v4.leaves.01",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "footprint_radius_m": 0.22,
+      "min_spacing_m": 0.36,
+      "zone": "shade",
+      "target_per_m2": 1.1,
+      "collision": "decorative",
+      "seed": 41715,
+      "LOD0": {
+        "dimensions_m": [
+          0.5066,
+          0.656,
+          0.0228
+        ],
+        "triangles": 44,
+        "vertices": 55,
+        "sha256": "f2005cd5ade9b0ecf4eb2907fec35ba66241bcb069533152a64187b97601a47b"
+      },
+      "LOD1": {
+        "dimensions_m": [
+          0.3966,
+          0.4642,
+          0.01
+        ],
+        "triangles": 12,
+        "vertices": 24,
+        "sha256": "3a4948d9957c660a0fa58b627c20173d17563ed6c595fac4e69ac5aba769f775"
+      }
+    },
+    "emberfall.v4.rock.01": {
+      "kind": "rock",
+      "index": 0,
+      "id": "emberfall.v4.rock.01",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "footprint_radius_m": 0.45,
+      "min_spacing_m": 0.83,
+      "zone": "bluff",
+      "target_per_m2": 0.15,
+      "collision": "existing only",
+      "seed": 41828,
+      "LOD0": {
+        "dimensions_m": [
+          0.8153,
+          0.8178,
+          0.6219
+        ],
+        "triangles": 442,
+        "vertices": 248,
+        "sha256": "fdb957cedb865e6ac9ef4f6ae784b06889594a303c622b3cb91f66ba0bc8695e"
+      },
+      "LOD1": {
+        "dimensions_m": [
+          0.7596,
+          0.7229,
+          0.6061
+        ],
+        "triangles": 104,
+        "vertices": 60,
+        "sha256": "a43886e80ccf8a0b48f019087eaece8a19d300dc9ccbcd4df9fce61fe27b9a9d"
+      }
+    },
+    "emberfall.v4.rock.02": {
+      "kind": "rock",
+      "index": 1,
+      "id": "emberfall.v4.rock.02",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "footprint_radius_m": 0.45,
+      "min_spacing_m": 0.83,
+      "zone": "bluff",
+      "target_per_m2": 0.15,
+      "collision": "existing only",
+      "seed": 41845,
+      "LOD0": {
+        "dimensions_m": [
+          0.8357,
+          0.8178,
+          0.7393
+        ],
+        "triangles": 246,
+        "vertices": 140,
+        "sha256": "1c52d73191ad6b81de769a054402c599a91259b6db44eab7a7929157b96079b4"
+      },
+      "LOD1": {
+        "dimensions_m": [
+          0.7549,
+          0.5794,
+          0.7384
+        ],
+        "triangles": 78,
+        "vertices": 45,
+        "sha256": "5666cffdb49015dfba7b15dd88c00d858616cc038e0e02615d534cbebd7644b6"
+      }
+    },
+    "emberfall.v4.rock.03": {
+      "kind": "rock",
+      "index": 2,
+      "id": "emberfall.v4.rock.03",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "footprint_radius_m": 0.45,
+      "min_spacing_m": 0.83,
+      "zone": "bluff",
+      "target_per_m2": 0.15,
+      "collision": "existing only",
+      "seed": 41862,
+      "LOD0": {
+        "dimensions_m": [
+          0.8612,
+          0.9346,
+          0.3545
+        ],
+        "triangles": 442,
+        "vertices": 248,
+        "sha256": "d568f54e437983db85c5ccd22272e816615710aa8105222ee921219e777ed6d7"
+      },
+      "LOD1": {
+        "dimensions_m": [
+          0.7915,
+          0.7237,
+          0.3586
+        ],
+        "triangles": 104,
+        "vertices": 60,
+        "sha256": "c9db934f244c3f9336589ea92856c578494c67d2c74b58160888259df495b67a"
+      }
+    },
+    "emberfall.v4.rock.04": {
+      "kind": "rock",
+      "index": 3,
+      "id": "emberfall.v4.rock.04",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "footprint_radius_m": 0.45,
+      "min_spacing_m": 0.83,
+      "zone": "bluff",
+      "target_per_m2": 0.15,
+      "collision": "existing only",
+      "seed": 41879,
+      "LOD0": {
+        "dimensions_m": [
+          0.8519,
+          0.8411,
+          0.5597
+        ],
+        "triangles": 442,
+        "vertices": 248,
+        "sha256": "cc95c644c34ae70c40edfa6feab45a55723ad99faa3a841805347f4bd656bb18"
+      },
+      "LOD1": {
+        "dimensions_m": [
+          0.7756,
+          0.6278,
+          0.5507
+        ],
+        "triangles": 104,
+        "vertices": 60,
+        "sha256": "c605870f3b71950ad1416fa499fd24d87e632fae336b90958074d6308c7979dd"
+      }
+    },
+    "emberfall.v4.reed.01": {
+      "kind": "reed",
+      "index": 0,
+      "id": "emberfall.v4.reed.01",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "footprint_radius_m": 0.14,
+      "min_spacing_m": 0.29,
+      "zone": "bank",
+      "target_per_m2": 1.6,
+      "collision": "decorative",
+      "seed": 41941,
+      "LOD0": {
+        "dimensions_m": [
+          0.5528,
+          0.6383,
+          0.8242
+        ],
+        "triangles": 124,
+        "vertices": 121,
+        "sha256": "056f57628d90e242ce2f6753fcc3ef7c2b518da9ceb83d88a0abf6ef8596d28f"
+      },
+      "LOD1": {
+        "dimensions_m": [
+          0.5528,
+          0.5121,
+          0.8242
+        ],
+        "triangles": 74,
+        "vertices": 72,
+        "sha256": "feeea122fe76decb223a5095162d267f477f4ac75204433ff674282d3a304ee5"
+      }
+    },
+    "emberfall.v4.reed.02": {
+      "kind": "reed",
+      "index": 1,
+      "id": "emberfall.v4.reed.02",
+      "pivot_m": [
+        0,
+        0,
+        0
+      ],
+      "footprint_radius_m": 0.14,
+      "min_spacing_m": 0.29,
+      "zone": "bank",
+      "target_per_m2": 1.6,
+      "collision": "decorative",
+      "seed": 41958,
+      "LOD0": {
+        "dimensions_m": [
+          0.5528,
+          0.6383,
+          0.8242
+        ],
+        "triangles": 152,
+        "vertices": 139,
+        "sha256": "7a7a726c6028a5a16f507832f44f1c65ebeedc04ac9ca5cb709cb747ec8d9ef5"
+      },
+      "LOD1": {
+        "dimensions_m": [
+          0.5528,
+          0.5121,
+          0.8242
+        ],
+        "triangles": 102,
+        "vertices": 90,
+        "sha256": "1f20a0e6bc550b977453bb5ff383ec9d15c868ff7ea4b02c5788cf061fa65f66"
+      }
+    }
+  }
+}
