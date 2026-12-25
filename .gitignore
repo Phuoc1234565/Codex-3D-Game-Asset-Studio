@@ -100,3 +100,12 @@ dist/
 /GameAssetsV4/Logs/
 /GameAssetsV4/Exports/
 /GameAssetsV3/Tests/*/Output/
+
+node_modules/
+!/Studio/dist/
+!/Studio/dist/**
+/private/
+/packages/
+/verify/
+*.tsbuildinfo
+/Studio/.vite/
