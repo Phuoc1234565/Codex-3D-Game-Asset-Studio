@@ -60,17 +60,41 @@ def groups():
 def check(ok,why):
     if not ok:raise ValueError(why)
 
+from detail_catalog import (VERSION as GEOMETRY_VERSION, CHAR_LIMITS, WEAPON_LIMITS, DYES,
+                            CATALOG, CHAR_FIELDS, WEAPON_FIELDS, WEAPONS, preset, describe,
+                            validate_pair as detailed)
+
+def builder_sources(c):
+    # Include indirect dependencies and the executable recipe contract.
+    files=[S/n for n in ('worker.py','transport.py','pipeline.py','validate_prop.py','control.py',
+                         'scan.py','legacy.py','trial.py','detail_catalog.py')]
+    files.extend([S.parent/'Config/contracts/v3.json',ROOT/'capabilities.json',Path(__file__)])
+    files.append(S/dict(prop='world/build.py',tile='world/build.py',faceted_sword='weapon.py',
+                        humanoid='modeling/build.py')[c['recipe']])
+    if c.get('quality')=='detail':
+        files.append(S/'modeling'/(WEAPONS[c['weapon']]+'.py'))
+        if c['recipe']=='humanoid':
+            files.append(S/'modeling/character.py')
+    files.extend((S/'render').glob('*.py'))
+    files.append(S.parent/'Config/reserved.json')
+    return {rel(local(p)):sha(p) for p in files}
+
 def validate(c,kind):
     check(isinstance(c,dict),'JSON cần là một đối tượng')
     recipe=c.get('recipe')
-    check(recipe in C['recipe'][kind],'Kiểm tra recipe và thư mục trong capabilities.json')
+    check(isinstance(recipe,str) and recipe in C['recipe'][kind],'Kiểm tra recipe và thư mục trong capabilities.json. Thiếu module phù hợp, cần Codex phân tích.')
     common='recipe id palette reference_analysis'.split()
     keys=dict(humanoid='profession weapon clips sprites directions height_m build_scale head_scale cape hat hair',prop='shape decoration icon',tile='',faceted_sword='blade_length')
-    check(not set(c)-set(common+keys[recipe].split()),'Trường JSON không hỗ trợ')
-    if 'id' in c:safe(c['id'])
+    if 'quality' not in c:
+        check(not set(c)-set(common+keys[recipe].split()),'Trường JSON không hỗ trợ')
+    else:check(c['quality']=='detail','quality')
+    if 'id' in c:
+        check(isinstance(c['id'],str),'id')
+        safe(c['id'])
     ref=c.get('reference_analysis',{})
     check(isinstance(ref,dict) and all(isinstance(v,str) for v in ref.values()),'reference_analysis cần ghi chú dạng chữ')
-    check(not set(ref).intersection(common+keys[recipe].split()+['reference_pose']),'Đặt tham số ở cấp ngoài JSON')
+    check(not set(ref).intersection(common+keys[recipe].split()+['reference_pose','quality','variant','weapon_shape','weapon_colors','shape','builder','weapon']),'Đặt tham số ở cấp ngoài JSON')
+    if 'quality' in c:return detailed(c)
     colors=c.get('palette')
     check(isinstance(colors,list) and 5<=len(colors)<=6 and all(re.fullmatch('#[a-fA-F0-9]{6}',v) for v in colors),'palette cần 5–6 mã #RRGGBB')
     for k,lo,hi in [('height_m',.8,2.4),('build_scale',.8,1.25),('head_scale',.75,1.35),('blade_length',.3,1.6)]:
@@ -82,17 +106,17 @@ def validate(c,kind):
     if recipe=='humanoid':
         roles=dict(mage='staff',healer='staff',warrior='sword',assassin='daggers',fighter='unarmed',tank='shield',lancer='spear')
         role=c.get('profession')
-        check(role in roles and c.get('weapon',roles[role])==roles[role],'profession hoặc weapon chưa hỗ trợ')
+        check(isinstance(role,str) and role in roles and c.get('weapon',roles[role])==roles[role],'profession hoặc weapon chưa hỗ trợ')
         check(c.get('hair','short') in ('long','short'),'hair')
         clips=c.setdefault('clips',['Idle'])
         sprites=c.setdefault('sprites',[])
-        check(isinstance(clips,list) and 1<=len(clips)<=38 and len(set(clips))==len(clips) and set(clips)<=set(read(S.parent/'Config/contracts/v3.json')['actions']),'clips')
-        check(isinstance(sprites,list) and len(set(sprites))==len(sprites) and set(sprites)<=set(clips) and c.get('directions',8) in (8,16),'sprites hoặc directions')
+        check(isinstance(clips,list) and 1<=len(clips)<=38 and all(isinstance(n,str) for n in clips) and len(set(clips))==len(clips) and set(clips)<=set(read(S.parent/'Config/contracts/v3.json')['actions']),'clips')
+        check(isinstance(sprites,list) and all(isinstance(n,str) for n in sprites) and len(set(sprites))==len(sprites) and set(sprites)<=set(clips) and c.get('directions',8) in (8,16),'sprites hoặc directions')
     return c
 
 def snapshot(g):
     files=[p for p,v in g['files']]
-    if not g['badge'] and g['side'].is_file():
+    if g['files'] and not g['badge'] and g['side'].is_file():
         check(allowed(g['side']),'JSON là liên kết hoặc tệp ẩn')
         files.append(g['side'])
     result={}
@@ -107,9 +131,14 @@ def recipe(key,g,src,stage):
     c=g['config']
     base=Q/'cache'
     images={p.name:src[rel(p)] for p,v in g['files']}
-    job=dict(id=key,kind=g['kind'],config=c,paths=[str(p) for p,v in g['files']],images=images,hash=digest(images))
+    job=dict(id=key,kind=g['kind'],config=c,paths=[str(p) for p,v in g['files']],images=images,hash=digest([images,builder_sources(c),GEOMETRY_VERSION]))
     if c.get('sprites'):
         check(os.getenv('FAST_CC') or shutil.which('gcc') or shutil.which('clang'),'Sprite cần GCC hoặc Clang. Đặt FAST_CC hoặc dùng sprites rỗng.')
+    before,_=select(base,key)
+    from pipeline import signature
+    g['geometry_action']='build'
+    if before.get('signature')==signature(job) and valid(before):
+        g['geometry_action']='reclip' if before['clips']!=c.get('clips',[]) else 'reuse'
     build(base,job)
     rec,_=select(base,key)
     check(rec and valid(rec),'Bản dựng chưa đạt QA')
@@ -169,14 +198,31 @@ def perform(key,g,state,save,src,fp):
     meta=dict(id=key,version=version,core=C['version'],fingerprint=fp,source=src,mode='ảnh in lên huy hiệu' if g['badge'] else 'recipe',
               config=g['config'],clips=clips,qa='validated',sha256=tree(stage),
               warnings=['Alpha trên nền xanh đậm'] if g['badge'] else ['Theo JSON, chưa đối chiếu ngoại hình bằng mắt'])
+    if not g['badge']:
+        cfg=g['config']
+        modules=builder_sources(cfg)
+        check(modules==g['modules'],'Module đã đổi, hãy chạy lại')
+        meta.update(geometry_action=g.get('geometry_action'),builder_id=cfg['recipe']+'.'+cfg.get('quality','quick'),geometry_version=GEOMETRY_VERSION,
+                    builder_sources=modules,parameters=cfg)
+        if not g['files']:
+            meta.update(mode='preset',warnings=[])
     write(stage/'metadata.json',meta)
-    fresh=groups().get(key)
+    fresh=groups().get(key) if g['files'] else g
     if not fresh or snapshot(fresh)!=src:
         raise InterruptedError('Đầu vào đã đổi, chờ ổn định')
     check(read(pointer,{})==old,'current.json đã thay đổi')
     stage.rename(dest/version)
     write(pointer,dict(version=version,folder=version))
     return dest/version
+
+def build_preset(key,kind,c):
+    safe(key)
+    c=validate(dict(c),kind)
+    modules=builder_sources(c)
+    g=dict(files=[],side=Q/'unused',badge=False,kind=kind,config=c,modules=modules)
+    fp=digest([GEOMETRY_VERSION,c,modules,sha(Path(__file__))])
+    with locks([OUT/kind/key],task='studio-preset',timeout=3600):
+        return perform(key,g,{},lambda:None,{},fp)
 
 def archive_error(key):
     try:
@@ -235,13 +281,15 @@ def run(mode,retry):
                 if not g['badge'] and rel(g['side']) in src:
                     c=validate(read(g['side']),g['kind'])
                 g['config']=c
-                deps=[Path(__file__),ROOT/'capabilities.json',S/'scan.py',S/'legacy.py']
+                deps=[Path(__file__),ROOT/'capabilities.json',S/'scan.py',S/'legacy.py',S/'detail_catalog.py',S.parent/'Config/contracts/v3.json']
                 if g['badge']:
                     deps.extend((ROOT/'Setup').glob('badge*.py'))
                 elif c:
-                    deps.extend([S/n for n in ('worker.py','transport.py','pipeline.py','validate_prop.py')])
-                    deps.append(S/dict(prop='world/build.py',tile='world/build.py',faceted_sword='weapon.py',humanoid='modeling/build.py')[c['recipe']])
-                    if c.get('sprites'):deps.extend((S/'render').glob('*.py'))
+                    g['modules']=builder_sources(c)
+                    deps.extend(ROOT/n for n in g['modules'])
+                    if any(re.fullmatch('reference[a-f0-9]{16}',p.stem) for p,v in g['files']):
+                        check(c.get('quality')=='detail' and c.get('reference_analysis') and
+                              (c.get('shape') or c.get('weapon_shape')),'Cần phân tích hình dáng, không chỉ đổi màu')
                 fp=digest([C['version'],{k:v for k,v in src.items() if not k.lower().endswith('.json')},c,{rel(p):sha(p) for p in deps}])
                 state.update(fingerprint=fp)
                 known[key]=stamp
@@ -266,7 +314,7 @@ def run(mode,retry):
                     req=local(OUT/'Requests'/(key+'.md'))
                     if not req.exists() or previous.get('fingerprint')!=fp:
                         if req.exists():req.rename(req.with_name(key+'.previous.'+uuid.uuid4().hex[:6]+'.md'))
-                        write(req,'# Xử lý các ảnh đang chờ phân tích\n\n'+ '\n'.join(str(p) for p,v in g['files'])+'\n\nMở từng ảnh, phân tích theo AGENTS.md. Kiểm tra trước khi tạo '+str(g['side'])+'. Ghi giả định trong reference_analysis. Nếu chưa có module, báo giới hạn. Không có Codex, xem Documentation/Recipes.md hoặc thử QuickStart.bat.\n')
+                        write(req,'# Xử lý các ảnh đang chờ phân tích\n\n'+ '\n'.join(rel(p) for p,v in g['files'])+'\n\nMở từng ảnh, phân tích theo AGENTS.md. Kiểm tra trước khi tạo '+rel(g['side'])+'. Ghi giả định trong reference_analysis. Nếu chưa có module, báo giới hạn. Không có Codex, xem Documentation/Recipes.md hoặc thử QuickStart.bat.\n'+(describe(g['kind']!='Weapons') if g['kind'] in ('Characters','Weapons','NPCs') else ''))
                     state.update(status='needs_analysis',request=rel(req))
                     print('needs_analysis',req)
                 else:

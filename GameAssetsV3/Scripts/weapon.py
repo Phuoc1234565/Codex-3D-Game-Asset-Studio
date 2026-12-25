@@ -35,13 +35,18 @@ def blade(spec):
  return ob
 def build(d,spec):
  bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene
- ob=blade(spec)
+ if spec.get("quality")=="detail":
+  from detail_catalog import validate_pair, weapon_module
+  validate_pair(spec)
+  ob=weapon_module(spec['weapon']).blade(spec,spec['weapon'])
+ else:ob=blade(spec)
  sc.render.engine='CYCLES';sc.cycles.samples=5;sc.render.film_transparent=True;sc.render.image_settings.color_mode='RGBA'
  sc.world=bpy.data.worlds.new('Skylight');sc.world.color=(.65,.68,.85)
  for loc,power in [((-3,-4,4),530),((3,-2,2),300),((1,1,3),370)]:
   bpy.ops.object.light_add(type='AREA',location=loc);o=bpy.context.object;o.data.energy=power;o.data.size=3;o.rotation_euler=(-o.location).to_track_quat('-Z','Y').to_euler()
  bpy.ops.object.camera_add();cam=sc.camera=bpy.context.object;cam.data.type='ORTHO'
  centre=Vector((0,0,(spec.get('blade_length',.85)-.038)/2));cam.data.ortho_scale=ob.dimensions.z*1.14
+ if spec.get('quality')=='detail':centre=sum((Vector(v) for v in ob.bound_box),Vector())/8
  for name,sz,vec in [('icon',256,(.25,-3,.15)),('quarter',512,(1.65,-3,.9))]:
   cam.location=centre+Vector(vec);cam.rotation_euler=(-Vector(vec)).to_track_quat('-Z','Y').to_euler()
   if sz==256:cam.rotation_euler.rotate_axis('Z',.72)
@@ -52,7 +57,7 @@ def build(d,spec):
  bpy.ops.wm.save_as_mainfile(filepath=str(path))
  bpy.ops.wm.open_mainfile(filepath=str(path));obj=bpy.context.scene.objects[name];dims=list(obj.dimensions)
  stem=d/'Models'/name
- bpy.ops.export_scene.gltf(filepath=str(stem)+'.glb',export_animations=False)
+ bpy.ops.export_scene.gltf(filepath=str(stem)+'.glb',export_animations=False,export_extras=True)
  bpy.ops.export_scene.fbx(filepath=str(stem)+'.fbx',object_types={'MESH'},bake_anim=False)
  results={}
  for ext,op in [('glb',bpy.ops.import_scene.gltf),('fbx',bpy.ops.wm.fbx_import)]:
