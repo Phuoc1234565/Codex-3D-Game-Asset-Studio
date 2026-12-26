@@ -1,0 +1,31 @@
+{
+  "recipe": "humanoid",
+  "quality": "detail",
+  "variant": "archer",
+  "profession": "archer",
+  "weapon": "bow",
+  "body": "slender",
+  "face": "tapered",
+  "ears": "elf",
+  "hair": "tied",
+  "bangs": "swept",
+  "eyes": "almond",
+  "outfit": "leather",
+  "palette": [
+    "#163948",
+    "#287871",
+    "#E9B463",
+    "#5BE4CB",
+    "#CFDDF4",
+    "#FFCAAB"
+  ],
+  "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Jump",
+    "Attack_01",
+    "Attack_02",
+    "Attack_03"
+  ]
+}

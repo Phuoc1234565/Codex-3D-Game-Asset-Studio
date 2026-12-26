@@ -266,6 +266,15 @@ def run(stem,qa,required=None,verify_only=False):
     unit=sc.unit_settings.scale_length
     meshes=[o for o in sc.objects if o.type=='MESH' and not o.hide_render]
     actions=[bpy.data.actions[n] for n in required] if required else list(bpy.data.actions)
+    # Static game mesh export must sample a neutral face, never the active sculpt.
+    for obj in meshes:
+        if obj.name.startswith(('Lash_', 'White_', 'Pupil_', 'Iris_', 'Glint_', 'Brow_', 'Mouth_')) and obj.data.shape_keys:
+            obj.active_shape_key_index=0
+            obj.show_only_shape_key=False
+            for key in obj.data.shape_keys.key_blocks:
+                if key.name in ('Blink','Talk','Surprise'):
+                    key.value=0.
+    bpy.context.view_layer.update()
     keys,expected=sample(rig,meshes,actions,unit)
     expected['bones']=list(rig.data.bones.keys())
     expected['rigid_to_skin']=bind(rig,meshes,unit)

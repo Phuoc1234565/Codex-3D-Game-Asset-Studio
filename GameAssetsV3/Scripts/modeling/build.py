@@ -104,19 +104,25 @@ def palette(d,colors):
     return mats
 
 def build(d,spec):
-    cfg={**spec.get("reference_analysis",{}),**spec}
-    role=ROLES.get(slug(cfg["profession"]))
+    detail=spec.get('quality')=='detail'
+    if detail:
+        from detail_catalog import validate_pair
+        validate_pair(spec)
+    cfg=spec.copy() if detail else {**spec.get("reference_analysis",{}),**spec}
+    role=(cfg['profession'],cfg['weapon']) if detail else ROLES.get(slug(cfg["profession"]))
     if not role:
         raise ValueError("needs_analysis: profession")
     job,default=role
     weapon=cfg.get("weapon",default)
-    if weapon!=default:
+    if not detail and weapon!=default:
         raise ValueError("needs_analysis: matching weapon motion required")
     w=float(cfg.get("build_scale",1.16 if job in ("tank","fighter") else 1))
     h=float(cfg.get("head_scale",1))
     scale=float(cfg.get("height_m",1.7))/(1.36+.34*h)
     if not (.8<=w<=1.25 and .75<=h<=1.35 and scale>0):
         raise ValueError("needs_analysis: proportions")
+    if detail and cfg.get('body')=='slender':
+        w*=.88
     clips=cfg.get("clips","full")
     if clips=="full" or not clips:
         clips=list(DURATIONS)
@@ -136,6 +142,9 @@ def build(d,spec):
     scene.frame_start=0
     bpy.context.preferences.filepaths.save_version=0
     bones=layout(w,h)
+    if detail and weapon=='bow':
+        from modeling.bow import rig_points
+        rig_points(bones,spec)
     parts=[]
     def save(name,copy=True):
         bpy.ops.wm.save_as_mainfile(filepath=str(d/"Blender"/(name+".blend")),copy=copy)
@@ -197,142 +206,159 @@ def build(d,spec):
 
     def morph(ob,name,fn):
         ob.shape_key_add(name="Basis")
-        key=ob.shape_key_add(name=name)
+        key=ob.shape_key_add(name=name,from_mix=False)
+        key.value=0.0
+        ob.active_shape_key_index=0
         for p in key.data:
             p.co=V(fn(*(p.co/scale)))*scale
 
     magic=job in ("mage","healer")
     hair=cfg.get("hair","long" if magic else "short")
-    egg("Pelvis","Hips","base",8,(0,0,.82),(.175*w,.128,.139))
-    tube("Doublet","Spine","torso",0,(0,0,.82),(0,0,1.265),
-         [(0,.166*w,.123),(.25,.138*w,.105),(.48,.149*w,.111),
-          (.75,.209*w,.136),(.91,.205*w,.118),(1,.108*w,.099)],24,"Chest")
-    rod("Neck","Neck","neck",5,(0,0,1.23),(0,0,1.41),.079,.071)
-    tube("Coat","Hips","belt",0,(0,0,.61 if magic else .718),(0,0,.932),
-         [(0,.244*w,.185),(.13,.242*w,.182),(.72,.187*w,.155),(1,.16*w,.133)],24)
-    egg("Sash","Spine","belt",8,(0,0,.918),(.183*w,.146,.06))
-    egg("Seal","Spine","belt",2,(0,-.146,.917),(.054,.022,.051),8)
-    egg("Opal","Spine","belt",3,(0,-.166,.917),(.025,.012,.029),8)
-    if not magic:
-        tube("Cuirass","Chest","chest",9,(0,0,.986),(0,0,1.25),
-             [(0,.153*w,.117),(.27,.175*w,.136),(.71,.227*w,.159),(1,.162*w,.123)],12)
-    egg("Mantle","Chest","scarf",1,(0,0,1.262),(.24*w,.174,.075))
-    egg("Collar","Chest","scarf",0,(0,.019,1.307),(.166,.144,.061))
-    egg("Clasp","Chest","scarf",2,(0,-.172,1.241),(.052,.025,.058),10)
-    egg("Star","Chest","scarf",3,(0,-.19,1.241),(.034,.016,.042),8)
-    for i in range(1,3):
-        key="Scarf"+str(i)
-        tube("Tail",key,"scarf",1,*bones[key][:2],[(0,.058,.015),(1,.047,.013)])
-    if cfg.get("cape",job!="assassin"):
-        for i in range(1,5):
-            key="Cape"+str(i)
-            a,b,_=bones[key]
-            u=.178+(i-1)*.037
-            tube("Cape",key,"cape",1,a,b, [(-.06,u,.05),(.47,u+.018,.046),(1.06,u+.04,.04)],24)
-            for sign in (-1,1):
-                rod("Braid",key,"cape",2,a+V((sign*u,0,0)),b+V((sign*(u+.037),0,0)),.009)
-    def face(c):
-        return V((0,0,1.36))+V(c)*h
-    def size(*r):
-        return V(r)*h
-    egg("Face","Head","head",5,face((0,-.007,.145)),size(.168,.151,.176),32)
-    if hair!="bald":
-        egg("Crown","Head","hairBack",4,face((0,.025,.22)),size(.186,.163,.12),24)
-        egg("Nape","Head","hairBack",4,face((0,.071,.146)),size(.178,.124,.144),24)
-        for i in range(-3,4):
-            x=i*.044
-            y=-.149+.052*(i/3)**2
-            rod("Fringe","Head","hairFront",4,face((x,y+.054,.267-.002*i*i)),
-                face((x-.028,y,.198-.007*i*i)),.048*h,.005*h)
-        if hair=="long":
-            for i in range(-2,3):
-                rod("Lock","Hair","hairBack",4,face((i*.059,.135,.17)),
-                    face((i*.075,.245,-.285+.026*i*i)),.069*h,.014*h)
-    if cfg.get("hat",job=="mage"):
-        egg("Brim","Head","hat",0,face((0,.022,.29)),size(.329,.278,.035),32)
-        tube("Hat","Head","hat",0,face((0,.025,.29)),face((.084,.067,.61)),
-             [(0,.192*h,.18*h),(.35,.144*h,.137*h),(.79,.073*h,.07*h),(1,.044*h,.04*h)],24)
-        rod("Tip","Head","hat",0,face((.079,.065,.589)),face((.221,.099,.563)),.058*h,.003*h)
-        rod("Band","Head","hat",2,face((0,.023,.32)),face((.011,.03,.351)),.19*h,.18*h,24)
-    for s,t in [(-1,".R"),(1,".L")]:
-        egg("Ear","Head","head",5,face((s*.165,0,.129)),size(.037,.025,.052))
-        for label,col,y,rx,rz,dx,dz in (("Lash",6,-.143,.044,.049,0,.003),
-                                       ("White",7,-.147,.039,.043,0,0),
-                                       ("Iris",3,-.159,.026,.038,-.005,0),
-                                       ("Pupil",6,-.168,.015,.028,-.007,0),
-                                       ("Glint",7,-.179,.008,.009,-.011,.017)):
-            eye=egg(label,"Head","eyes",col,face((s*(.065+dx),y-.011,.122+dz)),size(rx,.012,rz))
-            center=1.36+.122*h
-            morph(eye,"Blink",lambda x,y,z:(x,y,center+.06*(z-center)))
-        brow=rod("Brow","Head","face",4,face((s*.027,-.155,.175)),
-                 face((s*.097,-.134,.188)),.009*h,.005*h)
-        morph(brow,"Surprise",lambda x,y,z:(x,y,z+.018*h))
-        arm="UpperArm"+t
-        fore="Forearm"+t
-        hand="Hand"+t
-        thigh="Thigh"+t
-        shin="Shin"+t
-        foot="Foot"+t
-        a,b,_=bones[arm]
-        c,e,_=bones[hand]
-        side=t[-1]
-        egg("Sleeve",arm,"arm"+side,0,a,(.103,.103,.106))
-        tube("Arm",arm,"arm"+side,0,a,b,[(0,.086,.082),(.54,.078,.08),(1.08,.062,.064)])
-        egg("Pauldron",arm,"shoulder"+side,1 if magic else 9,a+V((s*.024,0,.02)),
-            (.119,.135,.102),16)
-        egg("Rim",arm,"shoulder"+side,2,a+V((s*.027,0,-.012)),(.12,.136,.039))
-        tube("Cuff",fore,"arm"+side,1,b,c,[(-.08,.065,.068),(.33,.076,.08),
-            (.89,.103 if magic else .059,.103 if magic else .059),(1,.071,.07)])
-        rod("Trim",fore,"glove"+side,2,b.lerp(c,.84),b.lerp(c,.93),.105 if magic else .071)
-        p=c.lerp(e,.5)
-        egg("Palm",hand,"glove"+side,8,p,(.062,.056,.069))
-        for j in range(4):
-            finger=p+V((s*.022,(j-1.5)*.024,-.028))
-            egg("Finger",hand,"glove"+side,8,finger,(.041,.016,.038),10)
-        egg("Thumb",hand,"glove"+side,8,p+V((-s*.026,-.04,.003)),(.027,.03,.037))
-        q,r,_=bones[thigh]
-        ankle=bones[foot][0]
-        rod("Leg",thigh,"leg"+side,8,q,r,.096,.074)
-        egg("Knee",shin,"leg"+side,8,r,(.076,.082,.081))
-        rod("Shin",shin,"leg"+side,8,r,ankle,.071,.048)
-        rod("Boot",shin,"boot"+side,0,r.lerp(ankle,.18),ankle,.09,.071)
-        rod("Band",shin,"boot"+side,2,r.lerp(ankle,.17),r.lerp(ankle,.24),.094)
-        egg("Shoe",foot,"boot"+side,8,(ankle.x,-.037,.083),(.086,.135,.083))
-        egg("Toe","Toe"+t,"boot"+side,0,(ankle.x,-.133,.057),(.087,.092,.057))
-        if s>0 and weapon=="shield":
-            egg("Shield",hand,"shield",9,p+V((0,-.088,.023)),(.245,.063,.318))
-            egg("Boss",hand,"shield",2,p+V((0,-.148,.023)),(.084,.031,.084))
-        if weapon=="unarmed" or (s>0 and weapon!="daggers"):
-            continue
-        pivot=hand if s>0 else "Weapon_R"
-        part="off_hand" if s>0 else "sword"
-        if weapon in ("staff","spear"):
-            z=V((0,-.16,.987))
-            rod("Shaft",pivot,part,8,p-z*.604,p+z*.69,.022)
-            for j in (-.59,.53,.66):
-                rod("Ring",pivot,part,2,p+z*j,p+z*(j+.03),.037)
-            hub=p+z*.806
-            if weapon=="staff":
-                egg("Core",pivot,part,3,hub,(.078,.078,.109),10)
-                for j in (-1,1):
-                    edge=hub+V((j*.107,0,0))
-                    rod("Fork",pivot,part,2,p+z*.67,edge,.035,.019)
-                    rod("Prong",pivot,part,2,edge,edge+V((-j*.056,0,.125)),.019,.001)
+    if detail:
+        from modeling.character import build_character
+        build_character(locals())
+    else:
+        egg("Pelvis","Hips","base",8,(0,0,.82),(.175*w,.128,.139))
+        tube("Doublet","Spine","torso",0,(0,0,.82),(0,0,1.265),
+             [(0,.166*w,.123),(.25,.138*w,.105),(.48,.149*w,.111),
+              (.75,.209*w,.136),(.91,.205*w,.118),(1,.108*w,.099)],24,"Chest")
+        rod("Neck","Neck","neck",5,(0,0,1.23),(0,0,1.41),.079,.071)
+        tube("Coat","Hips","belt",0,(0,0,.61 if magic else .718),(0,0,.932),
+             [(0,.244*w,.185),(.13,.242*w,.182),(.72,.187*w,.155),(1,.16*w,.133)],24)
+        egg("Sash","Spine","belt",8,(0,0,.918),(.183*w,.146,.06))
+        egg("Seal","Spine","belt",2,(0,-.146,.917),(.054,.022,.051),8)
+        egg("Opal","Spine","belt",3,(0,-.166,.917),(.025,.012,.029),8)
+        if not magic:
+            tube("Cuirass","Chest","chest",9,(0,0,.986),(0,0,1.25),
+                 [(0,.153*w,.117),(.27,.175*w,.136),(.71,.227*w,.159),(1,.162*w,.123)],12)
+        egg("Mantle","Chest","scarf",1,(0,0,1.262),(.24*w,.174,.075))
+        egg("Collar","Chest","scarf",0,(0,.019,1.307),(.166,.144,.061))
+        egg("Clasp","Chest","scarf",2,(0,-.172,1.241),(.052,.025,.058),10)
+        egg("Star","Chest","scarf",3,(0,-.19,1.241),(.034,.016,.042),8)
+        for i in range(1,3):
+            key="Scarf"+str(i)
+            tube("Tail",key,"scarf",1,*bones[key][:2],[(0,.058,.015),(1,.047,.013)])
+        if cfg.get("cape",job!="assassin"):
+            for i in range(1,5):
+                key="Cape"+str(i)
+                a,b,_=bones[key]
+                u=.178+(i-1)*.037
+                tube("Cape",key,"cape",1,a,b, [(-.06,u,.05),(.47,u+.018,.046),(1.06,u+.04,.04)],24)
+                for sign in (-1,1):
+                    rod("Braid",key,"cape",2,a+V((sign*u,0,0)),b+V((sign*(u+.037),0,0)),.009)
+        def face(c):
+            return V((0,0,1.36))+V(c)*h
+        def size(*r):
+            return V(r)*h
+        egg("Face","Head","head",5,face((0,-.007,.145)),size(.168,.151,.176),32)
+        if hair!="bald":
+            egg("Crown","Head","hairBack",4,face((0,.025,.22)),size(.186,.163,.12),24)
+            egg("Nape","Head","hairBack",4,face((0,.071,.146)),size(.178,.124,.144),24)
+            for i in range(-3,4):
+                x=i*.044
+                y=-.149+.052*(i/3)**2
+                rod("Fringe","Head","hairFront",4,face((x,y+.054,.267-.002*i*i)),
+                    face((x-.028,y,.198-.007*i*i)),.048*h,.005*h)
+            if hair=="long":
+                for i in range(-2,3):
+                    rod("Lock","Hair","hairBack",4,face((i*.059,.135,.17)),
+                        face((i*.075,.245,-.285+.026*i*i)),.069*h,.014*h)
+        if cfg.get("hat",job=="mage"):
+            egg("Brim","Head","hat",0,face((0,.022,.29)),size(.329,.278,.035),32)
+            tube("Hat","Head","hat",0,face((0,.025,.29)),face((.084,.067,.61)),
+                 [(0,.192*h,.18*h),(.35,.144*h,.137*h),(.79,.073*h,.07*h),(1,.044*h,.04*h)],24)
+            rod("Tip","Head","hat",0,face((.079,.065,.589)),face((.221,.099,.563)),.058*h,.003*h)
+            rod("Band","Head","hat",2,face((0,.023,.32)),face((.011,.03,.351)),.19*h,.18*h,24)
+        for s,t in [(-1,".R"),(1,".L")]:
+            egg("Ear","Head","head",5,face((s*.165,0,.129)),size(.037,.025,.052))
+            for label,col,y,rx,rz,dx,dz in (("Lash",6,-.143,.044,.049,0,.003),
+                                           ("White",7,-.147,.039,.043,0,0),
+                                           ("Iris",3,-.159,.026,.038,-.005,0),
+                                           ("Pupil",6,-.168,.015,.028,-.007,0),
+                                           ("Glint",7,-.179,.008,.009,-.011,.017)):
+                eye=egg(label,"Head","eyes",col,face((s*(.065+dx),y-.011,.122+dz)),size(rx,.012,rz))
+                center=1.36+.122*h
+                morph(eye,"Blink",lambda x,y,z:(x,y,center+.06*(z-center)))
+            brow=rod("Brow","Head","face",4,face((s*.027,-.155,.175)),
+                     face((s*.097,-.134,.188)),.009*h,.005*h)
+            morph(brow,"Surprise",lambda x,y,z:(x,y,z+.018*h))
+            arm="UpperArm"+t
+            fore="Forearm"+t
+            hand="Hand"+t
+            thigh="Thigh"+t
+            shin="Shin"+t
+            foot="Foot"+t
+            a,b,_=bones[arm]
+            c,e,_=bones[hand]
+            side=t[-1]
+            egg("Sleeve",arm,"arm"+side,0,a,(.103,.103,.106))
+            tube("Arm",arm,"arm"+side,0,a,b,[(0,.086,.082),(.54,.078,.08),(1.08,.062,.064)])
+            egg("Pauldron",arm,"shoulder"+side,1 if magic else 9,a+V((s*.024,0,.02)),
+                (.119,.135,.102),16)
+            egg("Rim",arm,"shoulder"+side,2,a+V((s*.027,0,-.012)),(.12,.136,.039))
+            tube("Cuff",fore,"arm"+side,1,b,c,[(-.08,.065,.068),(.33,.076,.08),
+                (.89,.103 if magic else .059,.103 if magic else .059),(1,.071,.07)])
+            rod("Trim",fore,"glove"+side,2,b.lerp(c,.84),b.lerp(c,.93),.105 if magic else .071)
+            p=c.lerp(e,.5)
+            egg("Palm",hand,"glove"+side,8,p,(.062,.056,.069))
+            for j in range(4):
+                finger=p+V((s*.022,(j-1.5)*.024,-.028))
+                egg("Finger",hand,"glove"+side,8,finger,(.041,.016,.038),10)
+            egg("Thumb",hand,"glove"+side,8,p+V((-s*.026,-.04,.003)),(.027,.03,.037))
+            q,r,_=bones[thigh]
+            ankle=bones[foot][0]
+            rod("Leg",thigh,"leg"+side,8,q,r,.096,.074)
+            egg("Knee",shin,"leg"+side,8,r,(.076,.082,.081))
+            rod("Shin",shin,"leg"+side,8,r,ankle,.071,.048)
+            rod("Boot",shin,"boot"+side,0,r.lerp(ankle,.18),ankle,.09,.071)
+            rod("Band",shin,"boot"+side,2,r.lerp(ankle,.17),r.lerp(ankle,.24),.094)
+            egg("Shoe",foot,"boot"+side,8,(ankle.x,-.037,.083),(.086,.135,.083))
+            egg("Toe","Toe"+t,"boot"+side,0,(ankle.x,-.133,.057),(.087,.092,.057))
+            if s>0 and weapon=="shield":
+                egg("Shield",hand,"shield",9,p+V((0,-.088,.023)),(.245,.063,.318))
+                egg("Boss",hand,"shield",2,p+V((0,-.148,.023)),(.084,.031,.084))
+            if weapon=="unarmed" or (s>0 and weapon!="daggers"):
+                continue
+            pivot=hand if s>0 else "Weapon_R"
+            part="off_hand" if s>0 else "sword"
+            if weapon in ("staff","spear"):
+                z=V((0,-.16,.987))
+                rod("Shaft",pivot,part,8,p-z*.604,p+z*.69,.022)
+                for j in (-.59,.53,.66):
+                    rod("Ring",pivot,part,2,p+z*j,p+z*(j+.03),.037)
+                hub=p+z*.806
+                if weapon=="staff":
+                    egg("Core",pivot,part,3,hub,(.078,.078,.109),10)
+                    for j in (-1,1):
+                        edge=hub+V((j*.107,0,0))
+                        rod("Fork",pivot,part,2,p+z*.67,edge,.035,.019)
+                        rod("Prong",pivot,part,2,edge,edge+V((-j*.056,0,.125)),.019,.001)
+                else:
+                    rod("Spear",pivot,part,9,p+z*.68,p+z*.976,.067,.001,6)
             else:
-                rod("Spear",pivot,part,9,p+z*.68,p+z*.976,.067,.001,6)
-        else:
-            z=V((0,-.92,.39))
-            rod("Grip",pivot,part,8,p-z*.125,p+z*.124,.021)
-            origin=p+z*.1
-            rod("Guard",pivot,part,2,origin-V((.12,0,0)),origin+V((.12,0,0)),.023)
-            tube("Blade",pivot,part,9,origin,origin+z*(.29 if weapon=="daggers" else .68),
-                 [(0,.044,.016),(.12,.065,.018),(.83,.045,.013),(1,.001,.001)],4)
-    mouth=egg("Mouth","Head","face",6,face((0,-.144,.067)),size(.031,.009,.006))
-    morph(mouth,"Talk",lambda x,y,z:(x,y,z*3-2*(1.36+.067*h)))
+                z=V((0,-.92,.39))
+                rod("Grip",pivot,part,8,p-z*.125,p+z*.124,.021)
+                origin=p+z*.1
+                rod("Guard",pivot,part,2,origin-V((.12,0,0)),origin+V((.12,0,0)),.023)
+                tube("Blade",pivot,part,9,origin,origin+z*(.29 if weapon=="daggers" else .68),
+                     [(0,.044,.016),(.12,.065,.018),(.83,.045,.013),(1,.001,.001)],4)
+        mouth=egg("Mouth","Head","face",6,face((0,-.144,.067)),size(.031,.009,.006))
+        morph(mouth,"Talk",lambda x,y,z:(x,y,z*3-2*(1.36+.067*h)))
+    # Neutral source and export, independent of Blender's active key.
+    for ob,*_ in parts:
+        if ob.data.shape_keys:
+            for k in list(ob.data.shape_keys.key_blocks)[1:]:
+                k.value=0
+            ob.show_only_shape_key=False
+            ob.active_shape_key_index=0
     save("01_Blockout")
     mats=palette(d,cfg["palette"])
     for ob,bone,col,*_ in parts:
-        ob.data.materials.append(mats[col])
+        if not ob.data.materials:
+            ob.data.materials.append(mats[col])
+    if detail:
+        from detail_catalog import weapon_module
+        weapon_module(weapon).attach(locals(),weapon)
     save("02_Materials")
     rig=bpy.data.objects.new("Rig",bpy.data.armatures.new("Skeleton"))
     scene.collection.objects.link(rig)
@@ -350,6 +376,11 @@ def build(d,spec):
         ob.parent=rig
         mod=ob.modifiers.new("Skin","ARMATURE")
         mod.object=rig
+        if ob.get('weapon')=='bow':
+            # Limb, string and arrow skinning share one mesh.
+            if not all(any(g.weight>0 for g in v.groups) for v in ob.data.vertices):
+                raise ValueError("bow contains unbound vertices")
+            continue
         vg=ob.vertex_groups.new(name=bone)
         if blend:
             upper=ob.vertex_groups.new(name=blend)
@@ -390,7 +421,7 @@ def build(d,spec):
             counts[ob.name]=sum(len(f.vertices)-2 for f in mesh.polygons)
         if min(counts.values())==0:
             raise ValueError("LOD removed component")
-        lod.append(dict(level=level,triangles=sum(counts.values()),materials=len(mats),parts=counts))
+        lod.append(dict(level=level,triangles=sum(counts.values()),materials=len({m.name for ob,*_ in parts for m in ob.data.materials if m}),parts=counts))
         if level:
             save("LOD"+str(level))
         for ob,mod in mods:
@@ -415,7 +446,13 @@ def animate(rig,name,bones,scale,job):
     loop=name in WALK or name in ("Idle","Idle_02","Combat_Idle","Jump_Loop","Fall","Talk","Stun")
     dx,dy,speed=WALK.get(name,(0,0,0))
     speed*=scale
-    hits=HITS.get(name,[])
+    archery=job=='archer'
+    shot=None
+    gaps=[]
+    if archery:
+        from modeling.bow import SHOTS, shoot, timing
+        shot=SHOTS.get(name)
+    hits=[shot[2]] if shot else HITS.get(name,[])
     contacts={"L":[0],"R":[length//2]} if speed else None
     slip=[]
     previous={}
@@ -423,6 +460,13 @@ def animate(rig,name,bones,scale,job):
     impact="heal" if job=="healer" else "cast" if magic else "strike"
     socket="Hand.R" if job=="fighter" else "Weapon_R"
     events=[dict(frame=f,type=impact,socket=socket) for f in hits]
+    if shot:
+        start,full,fire,recover=shot[:4]
+        events=[dict(frame=start,type='draw_start',socket='BowNock'),
+                dict(frame=fire,type='release',socket='Arrow'),
+                dict(frame=recover,type='recovery',socket='Weapon_R')]
+        for ev in events:
+            action.pose_markers.new(ev['type']).frame=ev['frame']
     if speed:
         events.extend(dict(frame=v[0],type="step",socket="Foot."+s) for s,v in contacts.items())
     if name=="Jump":
@@ -480,6 +524,12 @@ def animate(rig,name,bones,scale,job):
                 lift=.086+.018*wave
             lean=-drop*55
             r=l=lift*(940 if name=="Fall" else 490)
+        elif shot:
+            ready,aim,pull,kick=timing(name,f,length)
+            turn=shot[7]*aim+4*kick
+            lean=(5*ready-7*aim if name=='Attack_03' else 4*ready+2*kick)
+            side=(-4 if name=='Attack_01' else 2)*aim
+            drop=-.031*ready-(.025 if name=='Attack_01' else .012)*aim
         elif hits:
             index=list(HITS).index(name)
             beat=min(range(len(hits)),key=lambda i:abs(f-hits[i]))
@@ -559,6 +609,8 @@ def animate(rig,name,bones,scale,job):
         rot("Spine",lean*.64,side,turn*.38)
         rot("Chest",lean*.36,0,turn*.62)
         rot("Head",-.23*lean+2*wave,0,-.42*turn)
+        if shot:
+            rot("Head",-.45*lean-.34*shot[5]*aim,-side,-turn-28*aim)
         rot("Hair",-lean*.25+6*wave)
         for i in range(1,5):
             rot("Cape"+str(i),3+2*speed+3*sin(a-i*.47),2*wave)
@@ -603,6 +655,10 @@ def animate(rig,name,bones,scale,job):
                 if k in previous and u>0:
                     slip.append((pos-previous[k]).length)
                 previous[k]=pos
+        if archery:
+            gap=shoot(name,f,length,drop,pose,rest,bones,offset)
+            if gap is not None:
+                gaps.append(gap*scale)
         pose["Hips"].keyframe_insert(data_path="location",frame=f,group="Hips")
         for key in driven:
             bone=pose[key]
@@ -610,30 +666,41 @@ def animate(rig,name,bones,scale,job):
                 bone.rotation_quaternion.negate()
             last[key]=bone.rotation_quaternion.copy()
             bone.keyframe_insert(data_path="rotation_quaternion",frame=f,group=key)
+    extras={}
+    if shot:
+        extras.update(draw_start=shot[0],full_draw=shot[1],release=shot[2],recovery=shot[3],
+                      max_draw_hand_target_error_m=max(gaps),projectile_socket='Arrow',
+                      nock_socket='BowNock')
     return dict(name=name,fps=30,start_frame=0,end_frame=length,loop=loop,
                 speed_m_s=speed or None,units="m",direction=[dx,dy,0] if speed else None,
                 root_motion=None,in_place=True,foot_contacts=contacts,
                 hit_windows=[[f,f+1] for f in hits] or None,
                 hit_start=hits[0] if hits else None,hit_end=hits[-1]+1 if hits else None,
-                impact_frames=hits or None,combo_window={"Attack_01":[13,16],"Attack_02":[16,19]}.get(name),
+                impact_frames=hits or None,combo_window=None if shot else {"Attack_01":[13,16],"Attack_02":[16,19]}.get(name),
                 events=events,socket=socket if hits else None,max_slip_m=max(slip,default=None),
                 preview_frames=[0,length//4,length//2,3*length//4,length-1],
-                jump_height_m=.46*scale if name=="Jump" else None)
+                jump_height_m=.46*scale if name=="Jump" else None,**extras)
 
 def reclip(d,spec):
-    cfg={**spec.get("reference_analysis",{}),**spec}
-    role=ROLES.get(slug(cfg["profession"]))
+    detail=spec.get('quality')=='detail'
+    if detail:
+        from detail_catalog import validate_pair
+        validate_pair(spec)
+    cfg=spec.copy() if detail else {**spec.get("reference_analysis",{}),**spec}
+    role=(cfg['profession'],cfg['weapon']) if detail else ROLES.get(slug(cfg["profession"]))
     if not role:
         raise ValueError("needs_analysis: profession")
     job,default=role
     weapon=cfg.get("weapon",default)
-    if weapon!=default:
+    if not detail and weapon!=default:
         raise ValueError("needs_analysis: matching weapon motion required")
     w=float(cfg.get("build_scale",1.16 if job in ("tank","fighter") else 1))
     h=float(cfg.get("head_scale",1))
     scale=float(cfg.get("height_m",1.7))/(1.36+.34*h)
     if not (.8<=w<=1.25 and .75<=h<=1.35 and scale>0):
         raise ValueError("needs_analysis: proportions")
+    if detail and cfg.get('body')=='slender':
+        w*=.88
     clips=cfg.get("clips","full")
     if clips=="full" or not clips:
         clips=list(DURATIONS)
@@ -643,6 +710,9 @@ def reclip(d,spec):
         raise ValueError("unknown or repeated clip")
     rig=bpy.data.objects['Rig']
     bones=layout(w,h)
+    if detail and weapon=='bow':
+        from modeling.bow import rig_points
+        rig_points(bones,spec)
     old={c['name']:c for c in json.loads((d/'animations.json').read_text('utf8'))['animations']}
     rig.animation_data_create()
     records=[old[n] if n in old else animate(rig,n,bones,scale,job) for n in clips]

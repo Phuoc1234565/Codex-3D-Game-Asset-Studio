@@ -1,0 +1,9 @@
+{
+  "recipe": "faceted_sword",
+  "quality": "detail",
+  "weapon": "bow",
+  "weapon_shape": {
+    "weapon_width": 1.06,
+    "weapon_length": 1.04
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "recipe": "humanoid",
+  "quality": "detail",
+  "variant": "archer",
+  "profession": "warrior",
+  "weapon": "greatsword",
+  "body": "slender",
+  "face": "tapered",
+  "ears": "human",
+  "hair": "short",
+  "bangs": "swept",
+  "eyes": "almond",
+  "outfit": "scout",
+  "palette": [
+    "#163948",
+    "#287871",
+    "#E9B463",
+    "#5BE4CB",
+    "#CFDDF4",
+    "#FFCAAB"
+  ],
+  "clips": [
+    "Idle",
+    "Walk",
+    "Run"
+  ]
+}

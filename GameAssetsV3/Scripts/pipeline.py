@@ -19,11 +19,16 @@ def select(base,id):
  data=read(base/'catalog.json',{'assets':{}})['assets']
  a=data.get(id,{})
  return a.get('versions',{}).get(a.get('current'),{}),a.get('current')
+def _detail_hashes(spec):
+ from detail_catalog import WEAPONS
+ paths=[S/'detail_catalog.py',S.parent/'Config/contracts/v3.json',S/'modeling'/(WEAPONS[spec['weapon']]+'.py')]
+ if spec['recipe']=='humanoid':paths.append(S/'modeling/character.py')
+ return [sha(p) for p in paths]
 def signature(g):
  spec=g['config'];recipe=spec.get('recipe')
  parts={'humanoid':'modeling/build.py','faceted_sword':'weapon.py','tile':'world/build.py','prop':'world/build.py'}
  module=parts.get(recipe)
- return digest([g['hash'],{k:v for k,v in spec.items() if k not in ('directions','sprites','clips')},sha(S/module) if module else '',sha(S/'pipeline.py'),sha(S/'worker.py'),sha(S/'transport.py')])
+ return digest([g['hash'],{k:v for k,v in spec.items() if k not in ('directions','sprites','clips')},sha(S/module) if module else '',sha(S/'pipeline.py'),sha(S/'worker.py'),sha(S/'transport.py'),_detail_hashes(spec) if spec.get('quality')=='detail' else []])
 def status(base,g):
  if g.get('error'):return 'failed'
  if 'duplicate' in g:return 'duplicate'

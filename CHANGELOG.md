@@ -1,5 +1,10 @@
 # Changelog
 
+## Studio Windows 4.6.0-rc.3
+
+- Danh mục dùng chung, chỉnh hình học, cung thủ elf, cung và bảy clip tùy chọn. Thêm kiểm tra cấu hình và điểm thả tên.
+- Giữ Studio RC1 với launcher cục bộ, thư viện, hàng đợi, tải kết quả và khung nhìn 3D. Giữ bốn cấu hình nhân vật và hai vũ khí chi tiết RC2, luồng chuyển ảnh cho Codex và Core 4.5.0-rc.2.
+
 ## 4.5.0-rc.2 · Ứng viên Core độc lập
 
 - Thêm hải đăng, la bàn và kiếm tập hình học. Tách mẫu nhân vật, GIF, ảnh chụp giao diện và các lệnh riêng cho rig cũ.

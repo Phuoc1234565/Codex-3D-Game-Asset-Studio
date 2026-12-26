@@ -42,5 +42,16 @@
     ".webp",
     ".jpg",
     ".jpeg"
-  ]
+  ],
+  "studio": "4.6.0-rc.3",
+  "detail": {
+    "catalog": "GameAssetsV3/Scripts/detail_catalog.py",
+    "api": "GET /api/state → catalog",
+    "modes": [
+      "detail",
+      "fantasy"
+    ],
+    "reference": "Manual Codex review and JSON before automatic build",
+    "eyes": "Neutral, no Blink"
+  }
 }
